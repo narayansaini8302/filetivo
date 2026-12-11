@@ -1,0 +1,13 @@
+:root {
+  --radius-btn: 8px;
+  --radius-card: 12px;
+  --radius-upload: 16px;
+  --radius-modal: 16px;
+  --color-navy: #0F172A;
+  --color-primary: #2563EB;
+  --color-primary-hover: #1D4ED8;
+  --color-primary-soft: #DBEAFE;
+  --color-success: #16A34A;
+  --color-error: #DC2626;
+  --color-warning: #D97706;
+}
