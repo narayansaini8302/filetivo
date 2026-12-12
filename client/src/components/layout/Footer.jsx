@@ -11,7 +11,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
           <div className="col-span-2 lg:col-span-1">
             <Link to="/" className="inline-flex items-center gap-2 font-bold text-[18px] text-ink">
-              <img src="/logo.png" alt="Filetivo logo" className="h-7 w-7 object-contain" />
+              <img src="/logo.webp" alt="Filetivo logo" className="h-7 w-7 object-contain" />
               <span>Filetivo</span>
             </Link>
             <p className="mt-3 text-[14px] text-ink-secondary leading-relaxed">

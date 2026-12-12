@@ -6,7 +6,7 @@ export function buildOrganizationSchema() {
     '@type': 'Organization',
     name: 'Filetivo',
     url: SITE_URL,
-    logo: `${SITE_URL}/logo.png`,
+    logo: `${SITE_URL}/logo.webp`,
   };
 }
 

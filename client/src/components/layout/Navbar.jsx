@@ -32,7 +32,7 @@ export default function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <Link to="/" onClick={closeAll} className="flex items-center gap-2.5 font-bold text-[18px] tracking-tight text-ink">
-            <img src="/logo.png" alt="Filetivo logo" className="h-8 w-8 object-contain" />
+            <img src="/logo.webp" alt="Filetivo logo" className="h-8 w-8 object-contain" />
             <span>Filetivo</span>
           </Link>
 
