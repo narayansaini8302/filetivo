@@ -11,13 +11,13 @@ export default function Footer() {
         <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
           <div className="col-span-2 lg:col-span-1">
             <Link to="/" className="inline-flex items-center gap-2 font-bold text-[18px] text-ink">
-              <img src="/logo.png" alt="Filetive logo" className="h-7 w-7 object-contain" />
-              <span>Filetive</span>
+              <img src="/logo.png" alt="Filetivo logo" className="h-7 w-7 object-contain" />
+              <span>Filetivo</span>
             </Link>
             <p className="mt-3 text-[14px] text-ink-secondary leading-relaxed">
               Every File. Every Format. One Place. Reliable online file conversion and document utilities.
             </p>
-            <p className="mt-3 font-mono text-[12px] text-ink-muted">https://filetive.in</p>
+            <p className="mt-3 font-mono text-[12px] text-ink-muted">https://filetivo.in</p>
           </div>
 
           <div>
@@ -79,7 +79,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 border-t border-line pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-ink-muted">
-          <p>&copy; {new Date().getFullYear()} Filetive (filetive.in). All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Filetivo (filetivo.in). All rights reserved.</p>
           <p>Temporary files are automatically deleted according to our retention policy.</p>
         </div>
       </div>

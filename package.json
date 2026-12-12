@@ -1,8 +1,8 @@
 {
-  "name": "filetive",
+  "name": "filetivo",
   "version": "1.0.0",
   "private": true,
-  "description": "Filetive.in — Every File. Every Format. One Place.",
+  "description": "Filetivo.in — Every File. Every Format. One Place.",
   "scripts": {
     "dev:client": "npm --prefix client run dev",
     "dev:server": "npm --prefix server run dev",

@@ -86,7 +86,7 @@ export default function ToolSearch({ placeholder = 'Search tools (e.g., PDF to W
           onFocus={() => setOpen(true)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          aria-label="Search Filetive tools"
+          aria-label="Search Filetivo tools"
           aria-expanded={open}
           role="combobox"
           aria-autocomplete="list"

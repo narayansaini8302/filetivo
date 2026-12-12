@@ -29,15 +29,15 @@ export default function AllTools() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <SEO
-        title="All File Conversion & Utility Tools | Filetive"
-        description="Browse all Filetive online tools for PDF, images, documents, spreadsheets, audio, video, and archives."
+        title="All File Conversion & Utility Tools | Filetivo"
+        description="Browse all Filetivo online tools for PDF, images, documents, spreadsheets, audio, video, and archives."
         canonicalPath="/tools"
       />
 
       <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'All Tools', href: '/tools' }]} />
 
       <div className="mb-8">
-        <h1 className="text-[32px] sm:text-[38px] font-bold tracking-tight text-ink">All Filetive Tools</h1>
+        <h1 className="text-[32px] sm:text-[38px] font-bold tracking-tight text-ink">All Filetivo Tools</h1>
         <p className="mt-2 text-[16px] text-ink-secondary">
           Filter by category or search by format to open any file utility.
         </p>

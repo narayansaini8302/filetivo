@@ -5,8 +5,8 @@ export default function Terms() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
       <SEO
-        title="Terms & Conditions | Filetive"
-        description="Terms of service for using Filetive online file conversion and utility tools."
+        title="Terms & Conditions | Filetivo"
+        description="Terms of service for using Filetivo online file conversion and utility tools."
         canonicalPath="/terms"
       />
       <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Terms & Conditions', href: '/terms' }]} />
@@ -16,14 +16,14 @@ export default function Terms() {
         <section>
           <h2 className="text-[20px] font-semibold text-ink">1. Acceptable Use</h2>
           <p className="mt-2">
-            You may use Filetive only for lawful file conversions on files you own or are authorized to process. You
+            You may use Filetivo only for lawful file conversions on files you own or are authorized to process. You
             must not upload malicious executables, attempt to bypass upload limits, or abuse API rate limits.
           </p>
         </section>
         <section>
           <h2 className="text-[20px] font-semibold text-ink">2. Service Availability</h2>
           <p className="mt-2">
-            Filetive provides conversion utilities on an &ldquo;as-is&rdquo; basis. Always keep a backup copy of your
+            Filetivo provides conversion utilities on an &ldquo;as-is&rdquo; basis. Always keep a backup copy of your
             original files before converting or compressing.
           </p>
         </section>

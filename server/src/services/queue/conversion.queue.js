@@ -13,7 +13,7 @@ function getBullQueue() {
   const conn = getRedisConnection();
   if (!conn) return null;
   if (!bullQueue) {
-    bullQueue = new Queue('filetive-conversions', { connection: conn });
+    bullQueue = new Queue('filetivo-conversions', { connection: conn });
   }
   return bullQueue;
 }

@@ -6,7 +6,7 @@ export const ThemeContext = createContext({
   setTheme: () => {},
 });
 
-const STORAGE_KEY = 'filetive-theme';
+const STORAGE_KEY = 'filetivo-theme';
 
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {

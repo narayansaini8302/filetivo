@@ -9,8 +9,8 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(5000),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  MONGODB_URI: z.string().min(1).default('mongodb://127.0.0.1:27017/filetive'),
-  JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters').default('dev-filetive-secret-key-change-in-production'),
+  MONGODB_URI: z.string().min(1).default('mongodb://127.0.0.1:27017/filetivo'),
+  JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters').default('dev-filetivo-secret-key-change-in-production'),
   CLIENT_URL: z.string().default('http://localhost:5173'),
   REDIS_URL: z.string().optional().default(''),
   STORAGE_PROVIDER: z.enum(['local', 's3']).default('local'),

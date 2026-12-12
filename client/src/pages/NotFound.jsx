@@ -4,7 +4,7 @@ import SEO from '../seo/SEO.jsx';
 export default function NotFound() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-      <SEO title="404 – Page Not Found | Filetive" description="The requested page could not be found." noindex />
+      <SEO title="404 – Page Not Found | Filetivo" description="The requested page could not be found." noindex />
       <p className="font-mono text-[14px] font-semibold text-brand">404</p>
       <h1 className="mt-2 text-[32px] sm:text-[40px] font-bold text-ink">Page Not Found</h1>
       <p className="mt-3 text-[16px] text-ink-secondary">

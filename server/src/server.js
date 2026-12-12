@@ -11,7 +11,7 @@ async function bootstrap() {
   startCleanupScheduler();
 
   app.listen(env.PORT, () => {
-    logger.info(`Filetive API server listening on port ${env.PORT} (${env.NODE_ENV})`);
+    logger.info(`Filetivo API server listening on port ${env.PORT} (${env.NODE_ENV})`);
   });
 }
 

@@ -10,7 +10,7 @@ export default function HeroSection() {
     <section className="border-b border-line bg-surface">
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-20 lg:px-8 text-center">
         <p className="inline-flex items-center gap-2 rounded-btn border border-line bg-bg px-3 py-1 font-mono text-[11px] sm:text-[12px] text-ink-secondary">
-          Filetive &middot; Every File. Every Format. One Place.
+          Filetivo &middot; Every File. Every Format. One Place.
         </p>
         <h1 className="mt-4 sm:mt-5 text-[32px] sm:text-[48px] lg:text-[54px] font-bold tracking-tight text-ink leading-[1.12]">
           Everything You Need for Your Files.

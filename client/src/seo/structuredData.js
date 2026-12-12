@@ -1,10 +1,10 @@
-const SITE_URL = 'https://filetive.in';
+const SITE_URL = 'https://filetivo.in';
 
 export function buildOrganizationSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'Filetive',
+    name: 'Filetivo',
     url: SITE_URL,
     logo: `${SITE_URL}/logo.png`,
   };
@@ -14,7 +14,7 @@ export function buildWebSiteSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'Filetive',
+    name: 'Filetivo',
     url: SITE_URL,
     potentialAction: {
       '@type': 'SearchAction',
@@ -41,7 +41,7 @@ export function buildSoftwareAppSchema(tool) {
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: `${tool.name} – Filetive`,
+    name: `${tool.name} – Filetivo`,
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Web',
     url: `${SITE_URL}/${tool.slug}`,

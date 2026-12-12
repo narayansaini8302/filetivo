@@ -1,6 +1,6 @@
-# Filetive — Every File. Every Format. One Place.
+# Filetivo — Every File. Every Format. One Place.
 
-Production-ready online file conversion and utility platform hosted at `https://filetive.in`.
+Production-ready online file conversion and utility platform hosted at `https://filetivo.in`.
 
 ## Architecture
 
@@ -37,7 +37,7 @@ Copy the example files:
 **Backend (`server/.env`)**:
 - `PORT=5000`
 - `NODE_ENV=development`
-- `MONGODB_URI=mongodb://127.0.0.1:27017/filetive`
+- `MONGODB_URI=mongodb://127.0.0.1:27017/filetivo`
 - `JWT_SECRET=<at-least-16-chars>`
 - `CLIENT_URL=http://localhost:5173`
 - `REDIS_URL=` (optional; leave empty for in-process dev queue, set `redis://...` in production for BullMQ)
@@ -47,7 +47,7 @@ Copy the example files:
 
 **Frontend (`client/.env`)**:
 - `VITE_API_BASE_URL=http://localhost:5000/api`
-- `VITE_SITE_URL=https://filetive.in`
+- `VITE_SITE_URL=https://filetivo.in`
 
 ### 3. Run Development Servers
 
@@ -96,14 +96,14 @@ npm --prefix client run build
    - Root Directory: `client`
    - Build Command: `npm run build`
    - Output Directory: `dist`
-   - Set `VITE_API_BASE_URL` to your deployed backend URL (e.g., `https://api.filetive.in/api`).
+   - Set `VITE_API_BASE_URL` to your deployed backend URL (e.g., `https://api.filetivo.in/api`).
 
 ---
 
 ## Google Search Console Readiness Checklist
 
-1. Verify domain ownership of `https://filetive.in` in Google Search Console (DNS TXT record).
-2. Submit `https://filetive.in/sitemap.xml`.
-3. Verify `https://filetive.in/robots.txt` is accessible and does not block CSS/JS assets.
+1. Verify domain ownership of `https://filetivo.in` in Google Search Console (DNS TXT record).
+2. Submit `https://filetivo.in/sitemap.xml`.
+3. Verify `https://filetivo.in/robots.txt` is accessible and does not block CSS/JS assets.
 4. Use URL Inspection on key service pages (e.g., `/pdf-to-word`, `/jpg-to-png`, `/merge-pdf`, `/mp4-to-mp3`) to confirm crawlable prerendered HTML, canonical tags, and JSON-LD structured data.
 5. Request indexing for priority published pages and monitor Indexing, Crawl Errors, Core Web Vitals, and Search Performance reports.

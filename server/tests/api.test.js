@@ -16,12 +16,12 @@ async function pollJob(jobId, maxAttempts = 30) {
   throw new Error('Job polling timed out');
 }
 
-describe('Filetive Backend API & Real Conversions', () => {
+describe('Filetivo Backend API & Real Conversions', () => {
   it('GET /api/health returns ok', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.service).toBe('filetive-api');
+    expect(res.body.service).toBe('filetivo-api');
   });
 
   it('GET /api/tools returns categories and tools', async () => {
@@ -35,11 +35,11 @@ describe('Filetive Backend API & Real Conversions', () => {
     const sitemap = await request(app).get('/sitemap.xml');
     expect(sitemap.status).toBe(200);
     expect(sitemap.headers['content-type']).toContain('xml');
-    expect(sitemap.text).toContain('https://filetive.in/pdf-to-word');
+    expect(sitemap.text).toContain('https://filetivo.in/pdf-to-word');
 
     const robots = await request(app).get('/robots.txt');
     expect(robots.status).toBe(200);
-    expect(robots.text).toContain('Sitemap: https://filetive.in/sitemap.xml');
+    expect(robots.text).toContain('Sitemap: https://filetivo.in/sitemap.xml');
   });
 
   it('rejects spoofed PNG file with plain text bytes', async () => {
@@ -139,7 +139,7 @@ describe('Filetive Backend API & Real Conversions', () => {
   });
 
   it('creates a ZIP archive from uploaded file', async () => {
-    const txtBuf = Buffer.from('Hello Filetive', 'utf8');
+    const txtBuf = Buffer.from('Hello Filetivo', 'utf8');
     const uploadRes = await request(app)
       .post('/api/upload')
       .field('toolId', 'create-zip')
@@ -199,7 +199,7 @@ describe('Filetive Backend API & Real Conversions', () => {
   });
 
   it('converts TXT to PDF and extracts text back with PDF to Text', async () => {
-    const txtBuf = Buffer.from('Filetive integration test document.', 'utf8');
+    const txtBuf = Buffer.from('Filetivo integration test document.', 'utf8');
     const up1 = await request(app)
       .post('/api/upload')
       .field('toolId', 'txt-to-pdf')
@@ -235,7 +235,7 @@ describe('Filetive Backend API & Real Conversions', () => {
     const j2 = await pollJob(c2.body.data.job.jobId);
     expect(j2.status).toBe('completed');
     const dlTxt = await request(app).get(`/api/download/${j2.outputFile.fileId}`);
-    expect(dlTxt.text).toContain('Filetive integration test document');
+    expect(dlTxt.text).toContain('Filetivo integration test document');
   });
 
   it('renders PDF page to JPG using pdfjs-dist and @napi-rs/canvas', async () => {

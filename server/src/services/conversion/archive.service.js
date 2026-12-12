@@ -58,7 +58,7 @@ export async function processArchiveTool(toolId, inputFiles) {
         entries.push({ name: file.originalFilename, buffer: buf });
       }
       const zipBuf = await archiveEntries(entries, 'zip', 6);
-      return writeOutputBuffer(zipBuf, 'zip', inputFiles.length > 1 ? 'filetive-bundle' : baseName);
+      return writeOutputBuffer(zipBuf, 'zip', inputFiles.length > 1 ? 'filetivo-bundle' : baseName);
     }
 
     case 'zip-extractor': {

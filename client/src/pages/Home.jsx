@@ -9,12 +9,12 @@ import FAQSection from '../components/sections/FAQSection.jsx';
 
 const HOME_FAQS = [
   {
-    q: 'Do I need to install any software to use Filetive?',
-    a: 'No. Filetive runs directly in your browser and processes files securely on our backend servers without desktop downloads.',
+    q: 'Do I need to install any software to use Filetivo?',
+    a: 'No. Filetivo runs directly in your browser and processes files securely on our backend servers without desktop downloads.',
   },
   {
     q: 'What file types and sizes are supported?',
-    a: 'Filetive supports PDF, JPG, PNG, WebP, SVG, DOCX, TXT, HTML, XLSX, CSV, JSON, MP3, WAV, MP4, WebM, ZIP, and TAR up to 50 MB per upload.',
+    a: 'Filetivo supports PDF, JPG, PNG, WebP, SVG, DOCX, TXT, HTML, XLSX, CSV, JSON, MP3, WAV, MP4, WebM, ZIP, and TAR up to 50 MB per upload.',
   },
   {
     q: 'How long are uploaded and converted files kept?',
@@ -22,7 +22,7 @@ const HOME_FAQS = [
   },
   {
     q: 'Why are some tools marked as Planned?',
-    a: 'Filetive only enables tools whose real conversion pipeline is active and verified. Tools requiring external workers such as LibreOffice or qpdf are clearly marked as Planned.',
+    a: 'Filetivo only enables tools whose real conversion pipeline is active and verified. Tools requiring external workers such as LibreOffice or qpdf are clearly marked as Planned.',
   },
 ];
 
@@ -30,8 +30,8 @@ export default function Home() {
   return (
     <>
       <SEO
-        title="Filetive — Every File. Every Format. One Place."
-        description="Convert, compress, edit and manage your PDFs, images, documents, spreadsheets, audio, video, and archives online with Filetive."
+        title="Filetivo — Every File. Every Format. One Place."
+        description="Convert, compress, edit and manage your PDFs, images, documents, spreadsheets, audio, video, and archives online with Filetivo."
         canonicalPath="/"
         structuredData={[buildOrganizationSchema(), buildWebSiteSchema(), buildFaqSchema(HOME_FAQS)]}
       />
@@ -40,10 +40,10 @@ export default function Home() {
       <PopularTools />
       <CategorySection />
 
-      {/* How Filetive Works */}
+      {/* How Filetivo Works */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="mb-8">
-          <h2 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-ink">How Filetive Works</h2>
+          <h2 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-ink">How Filetivo Works</h2>
           <p className="mt-1.5 text-[15px] text-ink-secondary">Three straightforward steps from upload to download.</p>
         </div>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -73,10 +73,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Why Choose Filetive */}
+      {/* Why Choose Filetivo */}
       <section className="border-y border-line bg-surface">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <h2 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-ink mb-8">Why Choose Filetive</h2>
+          <h2 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-ink mb-8">Why Choose Filetivo</h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             <div className="rounded-card border border-line bg-bg p-6">
               <ShieldCheck className="h-6 w-6 text-brand" />

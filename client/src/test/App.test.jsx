@@ -17,7 +17,7 @@ function renderAt(route = '/') {
   );
 }
 
-describe('Filetive Frontend', () => {
+describe('Filetivo Frontend', () => {
   it('renders homepage headline and popular tools', () => {
     renderAt('/');
     expect(screen.getByRole('heading', { level: 1, name: /Everything You Need for Your Files/i })).toBeInTheDocument();

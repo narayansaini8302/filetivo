@@ -5,15 +5,15 @@ export default function About() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
       <SEO
-        title="About Filetive – Online File Conversion & Utility Platform"
-        description="Learn how Filetive provides fast, reliable, and privacy-conscious file conversion tools in your browser."
+        title="About Filetivo – Online File Conversion & Utility Platform"
+        description="Learn how Filetivo provides fast, reliable, and privacy-conscious file conversion tools in your browser."
         canonicalPath="/about"
       />
       <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'About Us', href: '/about' }]} />
 
-      <h1 className="text-[32px] sm:text-[40px] font-bold tracking-tight text-ink">About Filetive</h1>
+      <h1 className="text-[32px] sm:text-[40px] font-bold tracking-tight text-ink">About Filetivo</h1>
       <p className="mt-4 text-[16px] text-ink-secondary leading-relaxed">
-        Filetive (filetive.in) is an all-in-one online file conversion and utility platform built with a focus on
+        Filetivo (filetivo.in) is an all-in-one online file conversion and utility platform built with a focus on
         reliability, clean engineering, and straightforward usability.
       </p>
 
@@ -21,7 +21,7 @@ export default function About() {
         <section className="rounded-card border border-line bg-surface p-6">
           <h2 className="text-[20px] font-semibold text-ink">Our Philosophy</h2>
           <p className="mt-2">
-            Every active tool on Filetive is backed by a real server-side processing engine—including Sharp for images,
+            Every active tool on Filetivo is backed by a real server-side processing engine—including Sharp for images,
             pdf-lib and PDF.js for PDFs, FFmpeg for audio and video, SheetJS for spreadsheets, and Archiver for
             archives. If a format conversion requires an external worker that is not deployed, we mark it transparently
             as Planned.

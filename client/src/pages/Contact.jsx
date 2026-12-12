@@ -23,8 +23,8 @@ export default function Contact() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
       <SEO
-        title="Contact Filetive – Support & Feedback"
-        description="Reach out to the Filetive team with bug reports, format requests, or security inquiries."
+        title="Contact Filetivo – Support & Feedback"
+        description="Reach out to the Filetivo team with bug reports, format requests, or security inquiries."
         canonicalPath="/contact"
       />
       <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Contact Us', href: '/contact' }]} />
@@ -41,7 +41,7 @@ export default function Contact() {
             <div>
               <h2 className="text-[18px] font-semibold">Message Received</h2>
               <p className="mt-1 text-[14px] text-ink-secondary">
-                Thank you for contacting Filetive. Your message has been recorded for review.
+                Thank you for contacting Filetivo. Your message has been recorded for review.
               </p>
               <Button variant="secondary" className="mt-4" onClick={() => setSubmitted(false)}>
                 Send Another Message

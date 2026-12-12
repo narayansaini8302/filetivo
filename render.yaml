@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: filetive-api
+    name: filetivo-api
     runtime: node
     rootDir: server
     buildCommand: npm install
@@ -16,7 +16,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CLIENT_URL
-        value: https://filetive.in,https://www.filetive.in
+        value: https://filetivo.in,https://www.filetivo.in
       - key: MAX_FILE_SIZE
         value: 52428800
       - key: FILE_RETENTION_MINUTES

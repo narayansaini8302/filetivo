@@ -68,14 +68,14 @@ app.get('/api/health', (_req, res) => {
   res.json({
     success: true,
     status: 'ok',
-    service: 'filetive-api',
+    service: 'filetivo-api',
     database: isDatabaseConnected() ? 'connected' : 'fallback',
     timestamp: new Date().toISOString(),
   });
 });
 
 app.get('/sitemap.xml', (_req, res) => {
-  const baseUrl = 'https://filetive.in';
+  const baseUrl = 'https://filetivo.in';
   const staticPaths = ['/', '/tools', '/about', '/contact', '/privacy-policy', '/terms', '/faq'];
   const categoryPaths = CATEGORIES.map((c) => `/${c.slug}`);
   const toolPaths = getAvailableTools().map((t) => `/${t.slug}`);
@@ -100,7 +100,7 @@ ${urls
 
 app.get('/robots.txt', (_req, res) => {
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-  res.send(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: https://filetive.in/sitemap.xml\n`);
+  res.send(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: https://filetivo.in/sitemap.xml\n`);
 });
 
 app.use('/api/auth', authRoutes);

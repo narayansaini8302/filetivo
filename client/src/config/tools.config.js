@@ -917,24 +917,24 @@ export const TOOLS = RAW_TOOLS.map((tool) => {
   const outLabel = tool.outputFormats.map((f) => f.toUpperCase()).join(', ');
   return {
     ...tool,
-    seoTitle: tool.seoTitle || `${tool.name} Online – Free ${inLabel} to ${outLabel} | Filetive`,
+    seoTitle: tool.seoTitle || `${tool.name} Online – Free ${inLabel} to ${outLabel} | Filetivo`,
     seoDescription:
       tool.seoDescription ||
-      `${tool.description} Upload your ${inLabel} file, adjust options, and download your ${outLabel} result online with Filetive.`,
-    keywords: [tool.name.toLowerCase(), ...tool.inputFormats, ...tool.outputFormats, `${tool.category} tools`, 'filetive'],
+      `${tool.description} Upload your ${inLabel} file, adjust options, and download your ${outLabel} result online with Filetivo.`,
+    keywords: [tool.name.toLowerCase(), ...tool.inputFormats, ...tool.outputFormats, `${tool.category} tools`, 'filetivo'],
     instructions: tool.instructions || [
-      `Upload your ${inLabel} file${tool.multipleFiles ? '(s)' : ''} into the Filetive dropzone.`,
+      `Upload your ${inLabel} file${tool.multipleFiles ? '(s)' : ''} into the Filetivo dropzone.`,
       tool.options?.length ? 'Configure any conversion settings if needed, then start processing.' : 'Click Convert to start processing your file.',
       `Download your converted ${outLabel} result immediately.`,
     ],
     faqs: tool.faqs || [
       {
-        q: `How does ${tool.name} work on Filetive?`,
-        a: `Upload your ${inLabel} file, and Filetive validates the file signature, processes it in an isolated job queue, and provides a direct download link for the ${outLabel} output.`,
+        q: `How does ${tool.name} work on Filetivo?`,
+        a: `Upload your ${inLabel} file, and Filetivo validates the file signature, processes it in an isolated job queue, and provides a direct download link for the ${outLabel} output.`,
       },
       {
         q: `What is the maximum file size for ${tool.name}?`,
-        a: 'Filetive supports files up to 50 MB per upload. Temporary files are automatically removed after the retention window.',
+        a: 'Filetivo supports files up to 50 MB per upload. Temporary files are automatically removed after the retention window.',
       },
     ],
   };

@@ -13,7 +13,7 @@ async function startWorker() {
   }
 
   const worker = new Worker(
-    'filetive-conversions',
+    'filetivo-conversions',
     async (job) => {
       const { jobId, toolId, fileIds, options } = job.data;
       await processJobById(jobId, toolId, fileIds, options);
@@ -29,7 +29,7 @@ async function startWorker() {
     logger.error('Worker job failed', { bullJobId: job?.id, error: err.message });
   });
 
-  logger.info('Filetive conversion worker started');
+  logger.info('Filetivo conversion worker started');
 }
 
 startWorker().catch((err) => {
