@@ -9,12 +9,22 @@ export const ThemeContext = createContext({
 const STORAGE_KEY = 'filetivo-theme';
 
 export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState(() => {
-    if (typeof window === 'undefined') return 'light';
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'dark' || saved === 'light') return saved;
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  });
+  const [theme, setThemeState] = useState('light');
+
+  useEffect(() => {
+    let saved;
+    try {
+      saved = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      saved = null;
+    }
+
+    if (saved === 'dark' || saved === 'light') {
+      setThemeState(saved);
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      setThemeState('dark');
+    }
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
