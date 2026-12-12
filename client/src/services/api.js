@@ -7,11 +7,6 @@ export const api = axios.create({
   timeout: 120000,
 });
 
-export function getDownloadUrl(fileId) {
-  const base = API_BASE_URL.replace(/\/$/, '');
-  return `${base}/download/${fileId}`;
-}
-
 export function extractApiError(err, fallback = 'Something went wrong. Please try again.') {
   return err?.response?.data?.error?.message || err?.message || fallback;
 }
