@@ -917,10 +917,10 @@ export const TOOLS = RAW_TOOLS.map((tool) => {
   const outLabel = tool.outputFormats.map((f) => f.toUpperCase()).join(', ');
   return {
     ...tool,
-    seoTitle: tool.seoTitle || `${tool.name} Online – Free ${inLabel} to ${outLabel} | Filetivo`,
+    seoTitle: tool.seoTitle || `${tool.name} Online | Filetivo`,
     seoDescription:
       tool.seoDescription ||
-      `${tool.description} Upload your ${inLabel} file, adjust options, and download your ${outLabel} result online with Filetivo.`,
+      `${tool.description} Use this free online tool on Filetivo.`,
     keywords: [tool.name.toLowerCase(), ...tool.inputFormats, ...tool.outputFormats, `${tool.category} tools`, 'filetivo'],
     instructions: tool.instructions || [
       `Upload your ${inLabel} file${tool.multipleFiles ? '(s)' : ''} into the Filetivo dropzone.`,
@@ -950,6 +950,10 @@ export function getToolsByCategory(categoryId) {
 
 export function getAvailableTools() {
   return TOOLS.filter((t) => t.available);
+}
+
+export function hasAvailableToolsInCategory(categoryId) {
+  return TOOLS.some((tool) => tool.category === categoryId && tool.available);
 }
 
 export function getPopularTools() {

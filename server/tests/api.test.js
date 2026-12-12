@@ -36,6 +36,7 @@ describe('Filetivo Backend API & Real Conversions', () => {
     expect(sitemap.status).toBe(200);
     expect(sitemap.headers['content-type']).toContain('xml');
     expect(sitemap.text).toContain('https://filetivo.in/pdf-to-word');
+    expect(sitemap.text).not.toContain('https://filetivo.in/presentation-tools');
 
     const robots = await request(app).get('/robots.txt');
     expect(robots.status).toBe(200);
@@ -80,6 +81,7 @@ describe('Filetivo Backend API & Real Conversions', () => {
 
     const dlRes = await request(app).get(`/api/download/${job.outputFile.fileId}`);
     expect(dlRes.status).toBe(200);
+    expect(dlRes.headers['x-robots-tag']).toBe('noindex, nofollow, noarchive');
     // JPEG magic bytes FF D8 FF
     expect(dlRes.body[0]).toBe(0xff);
     expect(dlRes.body[1]).toBe(0xd8);

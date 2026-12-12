@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import SEO from '../seo/SEO.jsx';
 import { CATEGORIES } from '../config/categories.config.js';
 import { TOOLS } from '../config/tools.config.js';
+import { buildBreadcrumbSchema } from '../seo/structuredData.js';
 import Breadcrumb from '../components/common/Breadcrumb.jsx';
 import ToolGrid from '../components/tools/ToolGrid.jsx';
 
@@ -11,6 +12,7 @@ export default function AllTools() {
   const initialQ = searchParams.get('q') || '';
   const [query, setQuery] = useState(initialQ);
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'All Tools', href: '/tools' }];
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -32,9 +34,10 @@ export default function AllTools() {
         title="All File Conversion & Utility Tools | Filetivo"
         description="Browse all Filetivo online tools for PDF, images, documents, spreadsheets, audio, video, and archives."
         canonicalPath="/tools"
+        structuredData={buildBreadcrumbSchema(breadcrumbs)}
       />
 
-      <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'All Tools', href: '/tools' }]} />
+      <Breadcrumb items={breadcrumbs} />
 
       <div className="mb-8">
         <h1 className="text-[32px] sm:text-[38px] font-bold tracking-tight text-ink">All Filetivo Tools</h1>

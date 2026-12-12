@@ -5,7 +5,7 @@ Production-ready online file conversion and utility platform hosted at `https://
 ## Architecture
 
 - **Frontend (`client/`)**: React 18, Vite, Tailwind CSS, React Router, Axios, React Hook Form, Lucide React, and `react-helmet-async` with build-time SSR prerendering (`scripts/prerender.mjs`) generating static crawlable HTML for all 71 public routes plus `dist/sitemap.xml` and `dist/robots.txt`.
-- **Backend (`server/`)**: Node.js, Express.js, Mongoose (MongoDB), Multer, Zod validation, Helmet, CORS, rate limiting, `file-type` magic-byte signature validation, and BullMQ/Redis job queueing (with an in-process concurrency-limited queue fallback when `REDIS_URL` is omitted in development).
+- **Backend (`server/`)**: Node.js, Express.js, Mongoose (MongoDB), Multer, Zod validation, Helmet, CORS, rate limiting, `file-type` magic-byte signature validation, and BullMQ/Redis job queueing (with an in-process concurrency-limited fallback for local development).
 - **Conversion Engines**:
   - **PDF**: `pdf-lib`, `pdfjs-dist`, `@napi-rs/canvas`, `pdfkit`, `docx`, `mammoth`
   - **Images**: `sharp` (JPG, PNG, WebP, AVIF, TIFF, SVG-to-PNG, resize, crop, rotate, compress, image-to-PDF)
@@ -87,7 +87,7 @@ npm --prefix client run build
 ## Production Deployment
 
 1. **Database**: Provision a MongoDB Atlas cluster and set `MONGODB_URI`. TTL indexes on `FileRecord` and `ConversionJob` automatically expire metadata records.
-2. **Redis Queue**: Provision a managed Redis instance (Upstash/Railway/Redis Cloud) and set `REDIS_URL` on both the API server and worker service.
+2. **Redis Queue**: Provision a managed Redis instance (Upstash/Railway/Redis Cloud) and set `REDIS_URL` on both the API server and worker service. Without it, jobs use a process-local queue and are not durable across restarts.
 3. **Backend API & Worker (Railway or Render)**:
    - API Start Command: `npm --prefix server start`
    - Worker Start Command: `npm --prefix server run worker`
@@ -97,6 +97,8 @@ npm --prefix client run build
    - Build Command: `npm run build`
    - Output Directory: `dist`
    - Set `VITE_API_BASE_URL` to your deployed backend URL (e.g., `https://api.filetivo.in/api`).
+
+**Storage and database limitations:** The backend currently stores uploaded and converted file bytes on the server's local filesystem. The `STORAGE_PROVIDER=s3` environment options are not connected to an S3 adapter. Render's local filesystem is ephemeral unless a persistent disk is configured, and local files are not shared between separate API and worker services. MongoDB connection failure also enables an in-memory metadata fallback; check `/api/health` and require `database: "connected"` for reliable production operation. Use shared object storage before scaling across instances or separating the worker.
 
 ---
 

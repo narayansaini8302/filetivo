@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { CheckCircle2 } from 'lucide-react';
 import SEO from '../seo/SEO.jsx';
+import { buildBreadcrumbSchema } from '../seo/structuredData.js';
 import Breadcrumb from '../components/common/Breadcrumb.jsx';
 import Button from '../components/common/Button.jsx';
 import Input from '../components/common/Input.jsx';
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
+  const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Contact Us', href: '/contact' }];
   const {
     register,
     handleSubmit,
@@ -26,8 +28,9 @@ export default function Contact() {
         title="Contact Filetivo – Support & Feedback"
         description="Reach out to the Filetivo team with bug reports, format requests, or security inquiries."
         canonicalPath="/contact"
+        structuredData={buildBreadcrumbSchema(breadcrumbs)}
       />
-      <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Contact Us', href: '/contact' }]} />
+      <Breadcrumb items={breadcrumbs} />
 
       <h1 className="text-[32px] sm:text-[40px] font-bold tracking-tight text-ink">Contact Us</h1>
       <p className="mt-2 text-[16px] text-ink-secondary">

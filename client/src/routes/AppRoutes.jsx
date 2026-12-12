@@ -1,39 +1,44 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import { CATEGORIES } from '../config/categories.config.js';
-import { getAvailableTools } from '../config/tools.config.js';
-import Home from '../pages/Home.jsx';
-import AllTools from '../pages/AllTools.jsx';
-import CategoryPage from '../pages/CategoryPage.jsx';
-import ToolPage from '../pages/ToolPage.jsx';
-import About from '../pages/About.jsx';
-import Contact from '../pages/Contact.jsx';
-import PrivacyPolicy from '../pages/PrivacyPolicy.jsx';
-import Terms from '../pages/Terms.jsx';
-import FAQPage from '../pages/FAQPage.jsx';
-import NotFound from '../pages/NotFound.jsx';
+import Loader from '../components/common/Loader.jsx';
+import { getRouteDefinitions } from './routeDefinitions.js';
+
+const pages = {
+  Home: lazy(() => import('../pages/Home.jsx')),
+  AllTools: lazy(() => import('../pages/AllTools.jsx')),
+  About: lazy(() => import('../pages/About.jsx')),
+  Contact: lazy(() => import('../pages/Contact.jsx')),
+  PrivacyPolicy: lazy(() => import('../pages/PrivacyPolicy.jsx')),
+  Terms: lazy(() => import('../pages/Terms.jsx')),
+  FAQPage: lazy(() => import('../pages/FAQPage.jsx')),
+  CategoryPage: lazy(() => import('../pages/CategoryPage.jsx')),
+  ToolPage: lazy(() => import('../pages/ToolPage.jsx')),
+  NotFound: lazy(() => import('../pages/NotFound.jsx')),
+};
 
 export default function AppRoutes() {
-  const availableTools = getAvailableTools();
-
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/tools" element={<AllTools />} />
-      <Route path="/about" element={<About />} />
-      <Route path="/contact" element={<Contact />} />
-      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-      <Route path="/terms" element={<Terms />} />
-      <Route path="/faq" element={<FAQPage />} />
-
-      {CATEGORIES.map((cat) => (
-        <Route key={cat.id} path={`/${cat.slug}`} element={<CategoryPage category={cat} />} />
-      ))}
-
-      {availableTools.map((tool) => (
-        <Route key={tool.id} path={`/${tool.slug}`} element={<ToolPage tool={tool} />} />
-      ))}
-
-      <Route path="*" element={<NotFound />} />
+      {getRouteDefinitions().map(({ path, page, props = {} }) => {
+        const Page = pages[page];
+        return (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <Suspense
+                fallback={
+                  <div className="flex min-h-[40vh] items-center justify-center">
+                    <Loader label="Loading page..." />
+                  </div>
+                }
+              >
+                <Page {...props} />
+              </Suspense>
+            }
+          />
+        );
+      })}
     </Routes>
   );
 }

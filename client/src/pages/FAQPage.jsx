@@ -1,5 +1,5 @@
 import SEO from '../seo/SEO.jsx';
-import { buildFaqSchema } from '../seo/structuredData.js';
+import { buildBreadcrumbSchema } from '../seo/structuredData.js';
 import Breadcrumb from '../components/common/Breadcrumb.jsx';
 import FAQSection from '../components/sections/FAQSection.jsx';
 
@@ -23,15 +23,17 @@ const GENERAL_FAQS = [
 ];
 
 export default function FAQPage() {
+  const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'FAQ', href: '/faq' }];
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
       <SEO
         title="Frequently Asked Questions | Filetivo"
         description="Answers to common questions about Filetivo file conversion, supported formats, limits, and temporary file cleanup."
         canonicalPath="/faq"
-        structuredData={buildFaqSchema(GENERAL_FAQS)}
+        structuredData={buildBreadcrumbSchema(breadcrumbs)}
       />
-      <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'FAQ', href: '/faq' }]} />
+      <Breadcrumb items={breadcrumbs} />
       <h1 className="text-[32px] sm:text-[40px] font-bold tracking-tight text-ink">Frequently Asked Questions</h1>
       <FAQSection faqs={GENERAL_FAQS} title="General Questions" />
     </div>

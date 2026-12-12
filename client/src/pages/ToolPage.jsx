@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, ArrowRight, Info, RotateCcw } from 'lucide-react';
 import SEO from '../seo/SEO.jsx';
-import { buildBreadcrumbSchema, buildFaqSchema, buildSoftwareAppSchema } from '../seo/structuredData.js';
+import { buildBreadcrumbSchema, buildSoftwareAppSchema } from '../seo/structuredData.js';
 import { getCategoryById } from '../config/categories.config.js';
 import { validateFilesClient } from '../utils/fileUtils.js';
 import { useUpload } from '../hooks/useUpload.js';
@@ -101,7 +101,6 @@ export default function ToolPage({ tool }) {
         structuredData={[
           buildBreadcrumbSchema(breadcrumbs),
           buildSoftwareAppSchema(tool),
-          buildFaqSchema(tool.faqs),
         ]}
       />
 

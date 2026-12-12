@@ -18,6 +18,7 @@ export async function downloadFile(req, res, next) {
     res.setHeader('Content-Length', stat.size);
     res.setHeader('Content-Disposition', `attachment; filename="${rec.originalFilename}"`);
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
 
     const stream = fs.createReadStream(rec.storageLocation);
     stream.on('error', (err) => next(err));

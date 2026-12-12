@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CATEGORIES } from '../src/config/categories.config.js';
-import { getAvailableTools } from '../src/config/tools.config.js';
+import { getAvailableTools, hasAvailableToolsInCategory } from '../src/config/tools.config.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(__dirname, '../dist');
@@ -14,8 +14,12 @@ async function prerender() {
 
   const staticRoutes = ['/', '/tools', '/about', '/contact', '/privacy-policy', '/terms', '/faq'];
   const categoryRoutes = CATEGORIES.map((c) => `/${c.slug}`);
+  const indexableCategoryRoutes = CATEGORIES
+    .filter((category) => hasAvailableToolsInCategory(category.id))
+    .map((category) => `/${category.slug}`);
   const toolRoutes = getAvailableTools().map((t) => `/${t.slug}`);
   const allRoutes = [...staticRoutes, ...categoryRoutes, ...toolRoutes];
+  const indexableRoutes = [...staticRoutes, ...indexableCategoryRoutes, ...toolRoutes];
 
   for (const route of allRoutes) {
     const { html, head } = render(route);
@@ -36,7 +40,7 @@ async function prerender() {
   const baseUrl = 'https://filetivo.in';
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${allRoutes
+${indexableRoutes
   .map(
     (u) => `  <url>
     <loc>${baseUrl}${u}</loc>

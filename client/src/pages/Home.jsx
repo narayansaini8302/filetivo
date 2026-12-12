@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Zap, Clock, ArrowRight } from 'lucide-react';
 import SEO from '../seo/SEO.jsx';
-import { buildFaqSchema, buildOrganizationSchema, buildWebSiteSchema } from '../seo/structuredData.js';
+import { buildOrganizationSchema, buildWebSiteSchema } from '../seo/structuredData.js';
 import HeroSection from '../components/sections/HeroSection.jsx';
 import PopularTools from '../components/sections/PopularTools.jsx';
 import CategorySection from '../components/sections/CategorySection.jsx';
@@ -30,10 +30,10 @@ export default function Home() {
   return (
     <>
       <SEO
-        title="Filetivo — Every File. Every Format. One Place."
-        description="Convert, compress, edit and manage your PDFs, images, documents, spreadsheets, audio, video, and archives online with Filetivo."
+        title="Free Online File Converter | PDF, Images & More | Filetivo"
+        description="Convert PDFs, images, documents, spreadsheets, audio, and video with Filetivo. Free online tools with no software to install."
         canonicalPath="/"
-        structuredData={[buildOrganizationSchema(), buildWebSiteSchema(), buildFaqSchema(HOME_FAQS)]}
+        structuredData={[buildOrganizationSchema(), buildWebSiteSchema()]}
       />
 
       <HeroSection />

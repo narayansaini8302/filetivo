@@ -1,15 +1,19 @@
 import SEO from '../seo/SEO.jsx';
+import { buildBreadcrumbSchema } from '../seo/structuredData.js';
 import Breadcrumb from '../components/common/Breadcrumb.jsx';
 
 export default function About() {
+  const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'About Us', href: '/about' }];
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
       <SEO
-        title="About Filetivo – Online File Conversion & Utility Platform"
+        title="About Filetivo | Online File Tools"
         description="Learn how Filetivo provides fast, reliable, and privacy-conscious file conversion tools in your browser."
         canonicalPath="/about"
+        structuredData={buildBreadcrumbSchema(breadcrumbs)}
       />
-      <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'About Us', href: '/about' }]} />
+      <Breadcrumb items={breadcrumbs} />
 
       <h1 className="text-[32px] sm:text-[40px] font-bold tracking-tight text-ink">About Filetivo</h1>
       <p className="mt-4 text-[16px] text-ink-secondary leading-relaxed">

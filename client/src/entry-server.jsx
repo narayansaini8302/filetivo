@@ -2,7 +2,7 @@ import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { ThemeProvider } from './context/ThemeContext.jsx';
-import App from './App.jsx';
+import App from './AppServer.jsx';
 
 export function render(url) {
   const helmetContext = {};

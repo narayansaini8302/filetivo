@@ -1,6 +1,6 @@
 import SEO from '../seo/SEO.jsx';
 import { buildBreadcrumbSchema } from '../seo/structuredData.js';
-import { getToolsByCategory } from '../config/tools.config.js';
+import { getToolsByCategory, hasAvailableToolsInCategory } from '../config/tools.config.js';
 import Breadcrumb from '../components/common/Breadcrumb.jsx';
 import ToolGrid from '../components/tools/ToolGrid.jsx';
 
@@ -18,6 +18,7 @@ export default function CategoryPage({ category }) {
         title={category.seoTitle}
         description={category.seoDescription}
         canonicalPath={`/${category.slug}`}
+        noindex={!hasAvailableToolsInCategory(category.id)}
         structuredData={buildBreadcrumbSchema(breadcrumbs)}
       />
 

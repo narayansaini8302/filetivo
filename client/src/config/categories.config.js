@@ -6,7 +6,7 @@ export const CATEGORIES = [
     shortName: 'PDF',
     icon: 'FileText',
     description: 'Convert, merge, split, compress, rotate, and organize PDF documents online.',
-    seoTitle: 'Free Online PDF Tools – Merge, Split, Compress & Convert PDF | Filetivo',
+    seoTitle: 'PDF Tools Online: Convert, Merge & Compress | Filetivo',
     seoDescription: 'Use Filetivo PDF tools to convert PDF to Word, merge, split, compress, rotate, and extract pages online without installing software.',
   },
   {
@@ -16,7 +16,7 @@ export const CATEGORIES = [
     shortName: 'Images',
     icon: 'Image',
     description: 'Convert, compress, resize, crop, and rotate JPG, PNG, WebP, and SVG images.',
-    seoTitle: 'Online Image Converter, Compressor & Resizer | Filetivo',
+    seoTitle: 'Free Online Image Tools: Convert & Resize | Filetivo',
     seoDescription: 'Convert JPG to PNG, WebP to JPG, compress images, resize dimensions, and rasterize SVG files online with Filetivo.',
   },
   {
@@ -26,7 +26,7 @@ export const CATEGORIES = [
     shortName: 'Documents',
     icon: 'FileCode2',
     description: 'Convert Word, TXT, and HTML documents cleanly into PDF or text formats.',
-    seoTitle: 'Online Document Converter – Word, TXT & HTML to PDF | Filetivo',
+    seoTitle: 'Document Converter Online: Word & PDF | Filetivo',
     seoDescription: 'Convert DOCX, TXT, and HTML documents online with Filetivo. Extract plain text or generate clean PDFs in seconds.',
   },
   {
@@ -36,7 +36,7 @@ export const CATEGORIES = [
     shortName: 'Spreadsheets',
     icon: 'Table',
     description: 'Convert Excel spreadsheets, CSV, and JSON data reliably.',
-    seoTitle: 'Spreadsheet Converter – Excel, CSV & JSON Tools | Filetivo',
+    seoTitle: 'Spreadsheet Tools Online: Excel & CSV | Filetivo',
     seoDescription: 'Convert XLSX to CSV, CSV to JSON, JSON to CSV, and Excel to PDF online with Filetivo.',
   },
   {
@@ -46,7 +46,7 @@ export const CATEGORIES = [
     shortName: 'Presentations',
     icon: 'Presentation',
     description: 'Presentation conversion tools (currently planned for LibreOffice worker deployment).',
-    seoTitle: 'Presentation Tools – PPT & PPTX Converters | Filetivo',
+    seoTitle: 'Presentation Tools Online | Filetivo',
     seoDescription: 'Explore upcoming Filetivo presentation utilities for PPT and PPTX conversion.',
   },
   {
@@ -56,7 +56,7 @@ export const CATEGORIES = [
     shortName: 'Audio',
     icon: 'Music',
     description: 'Convert, compress, trim, and extract audio from MP3, WAV, OGG, and MP4 files.',
-    seoTitle: 'Online Audio Converter, Compressor & Trimmer | Filetivo',
+    seoTitle: 'Audio Converter Online: MP3 & WAV | Filetivo',
     seoDescription: 'Convert MP3 to WAV, WAV to MP3, extract MP4 audio, and trim or compress audio files online with Filetivo.',
   },
   {
@@ -66,7 +66,7 @@ export const CATEGORIES = [
     shortName: 'Video',
     icon: 'Video',
     description: 'Convert, compress, resize, and trim MP4, WebM, MOV, and MKV videos.',
-    seoTitle: 'Online Video Converter, Compressor & Trimmer | Filetivo',
+    seoTitle: 'Video Converter Online: MP4 & WebM | Filetivo',
     seoDescription: 'Convert MP4 to WebM, compress videos, resize resolution, trim clips, and extract MP3 audio online with Filetivo.',
   },
   {
@@ -76,7 +76,7 @@ export const CATEGORIES = [
     shortName: 'Archives',
     icon: 'Archive',
     description: 'Create, extract, compress, and convert ZIP and TAR archives online.',
-    seoTitle: 'Online Archive Tools – Create, Extract & Convert ZIP | Filetivo',
+    seoTitle: 'ZIP & Archive Tools Online | Filetivo',
     seoDescription: 'Create ZIP archives, extract ZIP bundles, compress files, and convert ZIP to TAR online with Filetivo.',
   },
 ];

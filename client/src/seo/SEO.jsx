@@ -1,6 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 
 const SITE_URL = 'https://filetivo.in';
+const SOCIAL_IMAGE = `${SITE_URL}/og-image.png`;
 
 export default function SEO({
   title,
@@ -32,10 +33,16 @@ export default function SEO({
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={metaDesc} />
       <meta property="og:url" content={canonicalUrl} />
+      <meta property="og:image" content={SOCIAL_IMAGE} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content="Filetivo — Every File. Every Format. One Place." />
 
-      <meta name="twitter:card" content="summary" />
+      <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={metaDesc} />
+      <meta name="twitter:image" content={SOCIAL_IMAGE} />
+      <meta name="twitter:image:alt" content="Filetivo — Every File. Every Format. One Place." />
 
       {schemas.map((schema, idx) => (
         <script key={idx} type="application/ld+json">

@@ -1,15 +1,19 @@
 import SEO from '../seo/SEO.jsx';
+import { buildBreadcrumbSchema } from '../seo/structuredData.js';
 import Breadcrumb from '../components/common/Breadcrumb.jsx';
 
 export default function Terms() {
+  const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Terms & Conditions', href: '/terms' }];
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
       <SEO
         title="Terms & Conditions | Filetivo"
         description="Terms of service for using Filetivo online file conversion and utility tools."
         canonicalPath="/terms"
+        structuredData={buildBreadcrumbSchema(breadcrumbs)}
       />
-      <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Terms & Conditions', href: '/terms' }]} />
+      <Breadcrumb items={breadcrumbs} />
 
       <h1 className="text-[32px] sm:text-[40px] font-bold tracking-tight text-ink">Terms &amp; Conditions</h1>
       <div className="mt-6 space-y-6 text-[15px] text-ink-secondary leading-relaxed">

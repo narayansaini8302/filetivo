@@ -77,8 +77,11 @@ app.get('/api/health', (_req, res) => {
 app.get('/sitemap.xml', (_req, res) => {
   const baseUrl = 'https://filetivo.in';
   const staticPaths = ['/', '/tools', '/about', '/contact', '/privacy-policy', '/terms', '/faq'];
-  const categoryPaths = CATEGORIES.map((c) => `/${c.slug}`);
-  const toolPaths = getAvailableTools().map((t) => `/${t.slug}`);
+  const availableTools = getAvailableTools();
+  const categoryPaths = CATEGORIES
+    .filter((category) => availableTools.some((tool) => tool.category === category.id))
+    .map((category) => `/${category.slug}`);
+  const toolPaths = availableTools.map((t) => `/${t.slug}`);
   const urls = [...staticPaths, ...categoryPaths, ...toolPaths];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
