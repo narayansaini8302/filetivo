@@ -23,24 +23,30 @@ export async function processImageTool(toolId, inputFiles, options = {}) {
   }
 
   const raw = await fs.readFile(primary.storageLocation);
-  const quality = Math.min(100, Math.max(10, parseInt(options.quality || '85', 10) || 85));
+  const defaultQuality = toolId === 'image-compressor' ? 85 : 100;
+  const quality = Math.min(100, Math.max(10, parseInt(options.quality || String(defaultQuality), 10) || defaultQuality));
 
   switch (toolId) {
     case 'jpg-to-png':
     case 'webp-to-png': {
-      const buf = await sharp(raw).png().toBuffer();
+      const buf = await sharp(raw).rotate().keepMetadata().png().toBuffer();
       return writeOutputBuffer(buf, 'png', baseName);
     }
 
     case 'png-to-jpg':
     case 'webp-to-jpg': {
-      const buf = await sharp(raw).flatten({ background: '#ffffff' }).jpeg({ quality }).toBuffer();
+      const buf = await sharp(raw)
+        .rotate()
+        .keepMetadata()
+        .flatten({ background: '#ffffff' })
+        .jpeg({ quality, chromaSubsampling: '4:4:4' })
+        .toBuffer();
       return writeOutputBuffer(buf, 'jpg', baseName);
     }
 
     case 'jpg-to-webp':
     case 'png-to-webp': {
-      const buf = await sharp(raw).webp({ quality }).toBuffer();
+      const buf = await sharp(raw).rotate().keepMetadata().webp({ lossless: true }).toBuffer();
       return writeOutputBuffer(buf, 'webp', baseName);
     }
 
@@ -100,11 +106,18 @@ export async function processImageTool(toolId, inputFiles, options = {}) {
       if (!allowed.includes(target)) {
         throw new AppError(`Unsupported target format "${target}".`, 400, 'INVALID_FORMAT');
       }
-      let pipeline = sharp(raw);
-      if (target === 'jpg') pipeline = pipeline.flatten({ background: '#ffffff' }).jpeg({ quality });
+      const sourceFormat = primary.extension.toLowerCase() === 'jpeg' ? 'jpg' : primary.extension.toLowerCase();
+      if (sourceFormat === target) {
+        return writeOutputBuffer(raw, target, baseName);
+      }
+
+      let pipeline = sharp(raw).rotate().keepMetadata();
+      if (target === 'jpg') {
+        pipeline = pipeline.flatten({ background: '#ffffff' }).jpeg({ quality, chromaSubsampling: '4:4:4' });
+      }
       else if (target === 'png') pipeline = pipeline.png();
-      else if (target === 'webp') pipeline = pipeline.webp({ quality });
-      else if (target === 'avif') pipeline = pipeline.avif({ quality });
+      else if (target === 'webp') pipeline = pipeline.webp({ lossless: true });
+      else if (target === 'avif') pipeline = pipeline.avif({ lossless: true });
       else if (target === 'tiff') pipeline = pipeline.tiff();
       const buf = await pipeline.toBuffer();
       return writeOutputBuffer(buf, target, baseName);

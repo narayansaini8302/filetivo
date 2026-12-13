@@ -2,7 +2,14 @@ import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import AdmZip from 'adm-zip';
 import sharp from 'sharp';
+import * as XLSX from 'xlsx';
+import * as tar from 'tar';
+import fs from 'fs/promises';
+import os from 'os';
+import path from 'path';
+import { fileURLToPath } from 'node:url';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import app from '../src/app.js';
 
 async function pollJob(jobId, maxAttempts = 30) {
@@ -87,6 +94,158 @@ describe('Filetivo Backend API & Real Conversions', () => {
     expect(dlRes.body[0]).toBe(0xff);
     expect(dlRes.body[1]).toBe(0xd8);
     expect(dlRes.body[2]).toBe(0xff);
+  });
+
+  it('converts PNG to lossless WebP without changing decoded pixels', async () => {
+    const width = 8;
+    const height = 8;
+    const sourcePixels = Buffer.alloc(width * height * 4);
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const offset = (y * width + x) * 4;
+        sourcePixels[offset] = x * 30;
+        sourcePixels[offset + 1] = y * 30;
+        sourcePixels[offset + 2] = (x + y) * 15;
+        sourcePixels[offset + 3] = 100 + x * 10;
+      }
+    }
+    const png = await sharp(sourcePixels, { raw: { width, height, channels: 4 } }).png().toBuffer();
+    const upload = await request(app)
+      .post('/api/upload')
+      .field('toolId', 'png-to-webp')
+      .attach('files', png, 'pixels.png');
+    expect(upload.status).toBe(201);
+
+    const conversion = await request(app)
+      .post('/api/convert')
+      .send({ toolId: 'png-to-webp', fileIds: [upload.body.data.files[0].fileId] });
+    const job = await pollJob(conversion.body.data.job.jobId);
+    expect(job.status).toBe('completed');
+
+    const download = await request(app).get(`/api/download/${job.outputFile.fileId}`);
+    expect(download.status).toBe(200);
+    const decodedPixels = await sharp(download.body).ensureAlpha().raw().toBuffer();
+    expect(decodedPixels.equals(sourcePixels)).toBe(true);
+  });
+
+  it('converts every worksheet and rows beyond 500 to PDF', async () => {
+    const workbook = XLSX.utils.book_new();
+    const rows = [
+      ['record', 'value'],
+      ...Array.from({ length: 520 }, (_, index) => [`record-${index + 1}`, `value-${index + 1}`]),
+    ];
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), 'First sheet');
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.aoa_to_sheet([['second-sheet-marker', 'included']]),
+      'Second sheet',
+    );
+    const xlsx = Buffer.from(XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }));
+    const upload = await request(app)
+      .post('/api/upload')
+      .field('toolId', 'excel-to-pdf')
+      .attach('files', xlsx, 'workbook.xlsx');
+    expect(upload.status).toBe(201);
+
+    const conversion = await request(app)
+      .post('/api/convert')
+      .send({ toolId: 'excel-to-pdf', fileIds: [upload.body.data.files[0].fileId] });
+    const job = await pollJob(conversion.body.data.job.jobId);
+    expect(job.status).toBe('completed');
+
+    const download = await request(app)
+      .get(`/api/download/${job.outputFile.fileId}`)
+      .buffer(true)
+      .parse((res, callback) => {
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () => callback(null, Buffer.concat(chunks)));
+      });
+    expect(download.status).toBe(200);
+    const pdf = await pdfjsLib.getDocument({
+      data: new Uint8Array(download.body),
+      standardFontDataUrl: `${fileURLToPath(new URL('../node_modules/pdfjs-dist/standard_fonts/', import.meta.url))}${path.sep}`,
+    }).promise;
+    const text = [];
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+      const page = await pdf.getPage(pageNumber);
+      const content = await page.getTextContent();
+      text.push(...content.items.map((item) => item.str));
+    }
+    expect(text.join(' ')).toContain('record-520');
+    expect(text.join(' ')).toContain('second-sheet-marker');
+  });
+
+  it('preserves nested paths with duplicate filenames in ZIP extraction', async () => {
+    const zip = new AdmZip();
+    zip.addFile('chapter-one/report.txt', Buffer.from('first'));
+    zip.addFile('chapter-two/report.txt', Buffer.from('second'));
+    const upload = await request(app)
+      .post('/api/upload')
+      .field('toolId', 'zip-extractor')
+      .attach('files', zip.toBuffer(), 'reports.zip');
+    expect(upload.status).toBe(201);
+
+    const conversion = await request(app)
+      .post('/api/convert')
+      .send({ toolId: 'zip-extractor', fileIds: [upload.body.data.files[0].fileId] });
+    const job = await pollJob(conversion.body.data.job.jobId);
+    expect(job.status).toBe('completed');
+
+    const download = await request(app)
+      .get(`/api/download/${job.outputFile.fileId}`)
+      .buffer(true)
+      .parse((res, callback) => {
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () => callback(null, Buffer.concat(chunks)));
+      });
+    expect(download.status).toBe(200);
+    const entries = new AdmZip(download.body).getEntries();
+    expect(entries.map((entry) => entry.entryName).sort()).toEqual([
+      'chapter-one/report.txt',
+      'chapter-two/report.txt',
+    ]);
+    expect(entries.map((entry) => entry.getData().toString()).sort()).toEqual(['first', 'second']);
+  });
+
+  it('preserves nested paths in ZIP-to-TAR conversion', async () => {
+    const zip = new AdmZip();
+    zip.addFile('chapter-one/report.txt', Buffer.from('first'));
+    zip.addFile('chapter-two/report.txt', Buffer.from('second'));
+    const upload = await request(app)
+      .post('/api/upload')
+      .field('toolId', 'zip-to-tar')
+      .attach('files', zip.toBuffer(), 'reports.zip');
+    expect(upload.status).toBe(201);
+
+    const conversion = await request(app)
+      .post('/api/convert')
+      .send({ toolId: 'zip-to-tar', fileIds: [upload.body.data.files[0].fileId] });
+    const job = await pollJob(conversion.body.data.job.jobId);
+    expect(job.status).toBe('completed');
+
+    const download = await request(app)
+      .get(`/api/download/${job.outputFile.fileId}`)
+      .buffer(true)
+      .parse((res, callback) => {
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () => callback(null, Buffer.concat(chunks)));
+      });
+    expect(download.status).toBe(200);
+
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'filetivo-tar-test-'));
+    const tarPath = path.join(tempDir, 'converted.tar');
+    try {
+      await fs.writeFile(tarPath, download.body);
+      const names = [];
+      await tar.list({ file: tarPath, onReadEntry: (entry) => names.push(entry.path) });
+      expect(names).toContain('chapter-one/report.txt');
+      expect(names).toContain('chapter-two/report.txt');
+    } finally {
+      await fs.rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it('merges two real PDFs and produces a 2-page PDF', async () => {
@@ -250,6 +409,13 @@ describe('Filetivo Backend API & Real Conversions', () => {
     page.drawText('Regular 12 point', { x: 72, y: 700, size: 12, font: normal });
     page.drawText('Bold 24 point', { x: 72, y: 650, size: 24, font: bold });
     page.drawText('Italic 16 point', { x: 72, y: 610, size: 16, font: italic });
+    const sourceImage = await sharp({
+      create: { width: 24, height: 24, channels: 3, background: { r: 20, g: 180, b: 90 } },
+    })
+      .png()
+      .toBuffer();
+    const embeddedImage = await source.embedPng(sourceImage);
+    page.drawImage(embeddedImage, { x: 420, y: 50, width: 120, height: 120 });
     const pdfBuffer = Buffer.from(await source.save());
 
     const upload = await request(app)
@@ -273,7 +439,15 @@ describe('Filetivo Backend API & Real Conversions', () => {
         res.on('end', () => cb(null, Buffer.concat(chunks)));
       });
     expect(download.status).toBe(200);
-    const documentXml = new AdmZip(download.body).readAsText('word/document.xml');
+    const docx = new AdmZip(download.body);
+    const documentXml = docx.readAsText('word/document.xml');
+    const pageImages = docx.getEntries().filter((entry) => entry.entryName.startsWith('word/media/'));
+    expect(pageImages).toHaveLength(1);
+    const pageImageMetadata = await sharp(pageImages[0].getData()).metadata();
+    expect(pageImageMetadata.format).toBe('png');
+    expect(pageImageMetadata.width).toBe(1224);
+    expect(pageImageMetadata.height).toBe(1584);
+    expect(documentXml).toContain('Editable text copy (approximate layout)');
     expect(documentXml).toContain('Regular 12 point');
     expect(documentXml).toContain('Bold 24 point');
     expect(documentXml).toContain('Italic 16 point');

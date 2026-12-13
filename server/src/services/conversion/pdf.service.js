@@ -5,7 +5,7 @@ import { PDFDocument, degrees, rgb, StandardFonts } from 'pdf-lib';
 import PDFKitDocument from 'pdfkit';
 import sharp from 'sharp';
 import archiver from 'archiver';
-import { Document, Packer, Paragraph, TextRun } from 'docx';
+import { Document, ImageRun, Packer, Paragraph, TextRun } from 'docx';
 import mammoth from 'mammoth';
 import { createCanvas } from '@napi-rs/canvas';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -205,6 +205,45 @@ function buildPdfWordSections(pages) {
   });
 }
 
+async function buildPdfPageImageSections(pages) {
+  const renderScale = 2;
+  const sections = [];
+
+  for (const { page } of pages) {
+    const viewport = page.getViewport({ scale: renderScale });
+    const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+    const context = canvas.getContext('2d');
+    await page.render({ canvasContext: context, viewport }).promise;
+
+    const pageWidth = Math.round((viewport.width / renderScale) * 20);
+    const pageHeight = Math.round((viewport.height / renderScale) * 20);
+    sections.push({
+      properties: {
+        page: {
+          size: { width: pageWidth, height: pageHeight },
+          margin: { top: 0, right: 0, bottom: 0, left: 0 },
+        },
+      },
+      children: [
+        new Paragraph({
+          children: [
+            new ImageRun({
+              data: canvas.toBuffer('image/png'),
+              transformation: {
+                width: Math.round((pageWidth / 20) * (4 / 3)),
+                height: Math.round((pageHeight / 20) * (4 / 3)),
+              },
+            }),
+          ],
+          spacing: { before: 0, after: 0 },
+        }),
+      ],
+    });
+  }
+
+  return sections;
+}
+
 export async function processPdfTool(toolId, inputFiles, options = {}) {
   const primary = inputFiles[0];
   const baseName = path.basename(primary.originalFilename, path.extname(primary.originalFilename));
@@ -351,7 +390,7 @@ export async function processPdfTool(toolId, inputFiles, options = {}) {
       const pdfDoc = await PDFDocument.create();
       for (const file of inputFiles) {
         const raw = await fs.readFile(file.storageLocation);
-        const pngBuf = await sharp(raw).png().toBuffer();
+        const pngBuf = await sharp(raw).rotate().keepMetadata().png().toBuffer();
         const embedded = await pdfDoc.embedPng(pngBuf);
         const page = pdfDoc.addPage([embedded.width, embedded.height]);
         page.drawImage(embedded, { x: 0, y: 0, width: embedded.width, height: embedded.height });
@@ -386,7 +425,15 @@ export async function processPdfTool(toolId, inputFiles, options = {}) {
         pages.push({ page, content });
       }
 
-      const doc = new Document({ sections: buildPdfWordSections(pages) });
+      const editableSections = buildPdfWordSections(pages);
+      editableSections[0].children.unshift(
+        new Paragraph({
+          children: [new TextRun({ text: 'Editable text copy (approximate layout)', bold: true })],
+        }),
+      );
+      const doc = new Document({
+        sections: [...(await buildPdfPageImageSections(pages)), ...editableSections],
+      });
       const docxBuf = await Packer.toBuffer(doc);
       return writeOutputBuffer(docxBuf, 'docx', baseName);
     }
@@ -416,7 +463,10 @@ export async function processPdfTool(toolId, inputFiles, options = {}) {
         const pngBuf = canvas.toBuffer('image/png');
         const outBuf =
           format === 'jpg'
-            ? await sharp(pngBuf).flatten({ background: '#ffffff' }).jpeg({ quality: 90 }).toBuffer()
+            ? await sharp(pngBuf)
+                .flatten({ background: '#ffffff' })
+                .jpeg({ quality: 100, chromaSubsampling: '4:4:4' })
+                .toBuffer()
             : pngBuf;
         rendered.push({ name: `${baseName}-page-${i}.${format}`, buffer: outBuf });
       }

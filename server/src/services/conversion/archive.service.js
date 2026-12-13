@@ -35,15 +35,26 @@ function validateZipEntries(zip) {
   }
   let totalSize = 0;
   for (const e of entries) {
-    if (e.entryName.includes('..') || path.isAbsolute(e.entryName)) {
-      throw new AppError('ZIP archive contains unsafe path traversal entries.', 400, 'UNSAFE_ARCHIVE_PATH');
-    }
+    getSafeArchiveEntryName(e.entryName);
     totalSize += e.header?.size || 0;
     if (totalSize > MAX_UNCOMPRESSED_BYTES) {
       throw new AppError('ZIP archive uncompressed size exceeds 150 MB safety limit.', 400, 'ARCHIVE_TOO_LARGE');
     }
   }
   return entries;
+}
+
+function getSafeArchiveEntryName(entryName) {
+  const normalized = entryName.replace(/\\/g, '/');
+  const segments = normalized.split('/');
+  if (normalized.startsWith('/') || /^[a-zA-Z]:/.test(normalized) || segments.includes('..')) {
+    throw new AppError('ZIP archive contains unsafe path traversal entries.', 400, 'UNSAFE_ARCHIVE_PATH');
+  }
+  const safeName = path.posix.normalize(normalized);
+  if (!safeName || safeName === '.' || safeName.startsWith('../')) {
+    throw new AppError('ZIP archive contains unsafe path traversal entries.', 400, 'UNSAFE_ARCHIVE_PATH');
+  }
+  return safeName;
 }
 
 export async function processArchiveTool(toolId, inputFiles) {
@@ -69,9 +80,9 @@ export async function processArchiveTool(toolId, inputFiles) {
         const ext = path.extname(single.entryName).replace(/^\./, '') || 'bin';
         return writeOutputBuffer(single.getData(), ext, path.basename(single.entryName));
       }
-      // Multiple files: normalize into a clean flat-safe ZIP without path traversal
+      // Repackage safe relative paths without flattening folder structure.
       const safeEntries = zipEntries.map((e) => ({
-        name: path.basename(e.entryName),
+        name: getSafeArchiveEntryName(e.entryName),
         buffer: e.getData(),
       }));
       const cleanZip = await archiveEntries(safeEntries, 'zip', 6);
@@ -87,8 +98,10 @@ export async function processArchiveTool(toolId, inputFiles) {
       try {
         const fileNames = [];
         for (const e of zipEntries) {
-          const safeName = path.basename(e.entryName);
-          await fs.writeFile(path.join(tmpDir, safeName), e.getData());
+          const safeName = getSafeArchiveEntryName(e.entryName);
+          const outputPath = path.resolve(tmpDir, ...safeName.split('/'));
+          await fs.mkdir(path.dirname(outputPath), { recursive: true });
+          await fs.writeFile(outputPath, e.getData());
           fileNames.push(safeName);
         }
         await tar.create({ cwd: tmpDir, file: tarOut }, fileNames);

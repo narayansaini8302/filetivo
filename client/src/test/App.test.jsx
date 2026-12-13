@@ -1,9 +1,18 @@
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { ThemeProvider } from '../context/ThemeContext.jsx';
 import App from '../App.jsx';
+import { wakeBackend } from '../services/backend.service.js';
+
+vi.mock('../services/backend.service.js', () => ({
+  wakeBackend: vi.fn(),
+}));
+
+beforeEach(() => {
+  wakeBackend.mockReset().mockResolvedValue({ status: 'ok' });
+});
 
 function renderAt(route = '/') {
   return render(
@@ -18,6 +27,17 @@ function renderAt(route = '/') {
 }
 
 describe('Filetivo Frontend', () => {
+  it('wakes the backend when the frontend opens and retries if it is unavailable', async () => {
+    wakeBackend.mockRejectedValueOnce(new Error('Backend unavailable'));
+    renderAt('/');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('conversion service could not be reached');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(wakeBackend).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+  });
+
   it('renders homepage headline and popular tools', async () => {
     renderAt('/');
     expect(await screen.findByRole('heading', { level: 1, name: /Everything You Need for Your Files/i })).toBeInTheDocument();

@@ -37,7 +37,7 @@ function runFfmpegAudio(inputPath, outExt, configureFn) {
 export async function processAudioTool(toolId, inputFiles, options = {}) {
   const primary = inputFiles[0];
   const baseName = path.basename(primary.originalFilename, path.extname(primary.originalFilename));
-  const bitrate = options.bitrate || '192k';
+  const bitrate = options.bitrate || '320k';
 
   switch (toolId) {
     case 'mp3-to-wav': {
@@ -69,8 +69,20 @@ export async function processAudioTool(toolId, inputFiles, options = {}) {
       if (!allowed.includes(format)) {
         throw new AppError(`Unsupported audio format "${format}".`, 400, 'INVALID_FORMAT');
       }
+      const sourceFormat = primary.extension.toLowerCase();
       const buf = await runFfmpegAudio(primary.storageLocation, format, (cmd) => {
         cmd.noVideo();
+        if (sourceFormat === format) {
+          cmd.audioCodec('copy');
+        } else if (format === 'mp3') {
+          cmd.audioCodec('libmp3lame').audioBitrate(bitrate);
+        } else if (format === 'ogg') {
+          cmd.audioCodec('libvorbis').audioBitrate('256k');
+        } else if (format === 'aac') {
+          cmd.audioCodec('aac').audioBitrate('256k');
+        } else if (format === 'flac') {
+          cmd.audioCodec('flac');
+        }
       });
       return writeOutputBuffer(buf, format, baseName);
     }

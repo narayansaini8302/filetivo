@@ -5,7 +5,7 @@ import PDFKitDocument from 'pdfkit';
 import { writeOutputBuffer } from '../storage/storage.service.js';
 import { AppError } from '../../middleware/error.middleware.js';
 
-function rowsToPdfBuffer(rows, title = 'Spreadsheet') {
+function sheetsToPdfBuffer(sheets) {
   return new Promise((resolve, reject) => {
     const doc = new PDFKitDocument({ margin: 36, size: 'A4', layout: 'landscape' });
     const chunks = [];
@@ -13,14 +13,17 @@ function rowsToPdfBuffer(rows, title = 'Spreadsheet') {
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
 
-    doc.font('Helvetica-Bold').fontSize(14).text(title, { align: 'left' });
-    doc.moveDown(0.6);
-    doc.font('Helvetica').fontSize(9);
+    sheets.forEach((sheet, index) => {
+      if (index > 0) doc.addPage();
+      doc.font('Helvetica-Bold').fontSize(14).text(sheet.name, { align: 'left' });
+      doc.moveDown(0.6);
+      doc.font('Helvetica').fontSize(9);
 
-    for (const row of rows.slice(0, 500)) {
-      const line = row.map((cell) => String(cell ?? '')).join('  |  ');
-      doc.text(line, { lineGap: 3 });
-    }
+      for (const row of sheet.rows) {
+        const line = row.map((cell) => String(cell ?? '')).join('  |  ');
+        doc.text(line, { lineGap: 3 });
+      }
+    });
     doc.end();
   });
 }
@@ -72,10 +75,12 @@ export async function processSpreadsheetTool(toolId, inputFiles) {
     case 'excel-to-pdf': {
       const buf = await fs.readFile(primary.storageLocation);
       const wb = XLSX.read(buf, { type: 'buffer' });
-      const firstSheet = wb.SheetNames[0];
-      if (!firstSheet) throw new AppError('Spreadsheet contains no sheets.', 400, 'EMPTY_WORKBOOK');
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[firstSheet], { header: 1 });
-      const pdfBuf = await rowsToPdfBuffer(rows, baseName);
+      if (wb.SheetNames.length === 0) throw new AppError('Spreadsheet contains no sheets.', 400, 'EMPTY_WORKBOOK');
+      const sheets = wb.SheetNames.map((name) => ({
+        name,
+        rows: XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '', blankrows: true }),
+      }));
+      const pdfBuf = await sheetsToPdfBuffer(sheets);
       return writeOutputBuffer(pdfBuf, 'pdf', baseName);
     }
 

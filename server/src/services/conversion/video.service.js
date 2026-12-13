@@ -41,20 +41,28 @@ export async function processVideoTool(toolId, inputFiles, options = {}) {
   switch (toolId) {
     case 'mp4-to-webm': {
       const buf = await runFfmpegVideo(primary.storageLocation, 'webm', (cmd) => {
-        cmd.videoCodec('libvpx').audioCodec('libvorbis').outputOptions(['-deadline realtime', '-cpu-used 4']);
+        cmd
+          .videoCodec('libvpx')
+          .audioCodec('libvorbis')
+          .audioBitrate('256k')
+          .outputOptions(['-crf 10', '-b:v 0', '-deadline good', '-cpu-used 2']);
       });
       return writeOutputBuffer(buf, 'webm', baseName);
     }
 
     case 'webm-to-mp4': {
       const buf = await runFfmpegVideo(primary.storageLocation, 'mp4', (cmd) => {
-        cmd.videoCodec('libx264').audioCodec('aac').outputOptions(['-preset veryfast', '-movflags +faststart']);
+        cmd
+          .videoCodec('libx264')
+          .audioCodec('aac')
+          .audioBitrate('256k')
+          .outputOptions(['-crf 18', '-preset medium', '-movflags +faststart']);
       });
       return writeOutputBuffer(buf, 'mp4', baseName);
     }
 
     case 'video-to-mp3': {
-      const bitrate = options.bitrate || '192k';
+      const bitrate = options.bitrate || '320k';
       const buf = await runFfmpegVideo(primary.storageLocation, 'mp3', (cmd) => {
         cmd.noVideo().audioCodec('libmp3lame').audioBitrate(bitrate);
       });
@@ -72,7 +80,11 @@ export async function processVideoTool(toolId, inputFiles, options = {}) {
     case 'video-resizer': {
       const width = Math.min(1920, Math.max(240, parseInt(options.width || '1280', 10) || 1280));
       const buf = await runFfmpegVideo(primary.storageLocation, 'mp4', (cmd) => {
-        cmd.videoCodec('libx264').audioCodec('aac').outputOptions([`-vf scale=${width}:-2`, '-preset veryfast']);
+        cmd
+          .videoCodec('libx264')
+          .audioCodec('aac')
+          .audioBitrate('256k')
+          .outputOptions([`-vf scale=${width}:-2:flags=lanczos`, '-crf 18', '-preset medium']);
       });
       return writeOutputBuffer(buf, 'mp4', `${baseName}-${width}w`);
     }
@@ -81,7 +93,13 @@ export async function processVideoTool(toolId, inputFiles, options = {}) {
       const startTime = Math.max(0, parseFloat(options.startTime || '0') || 0);
       const duration = Math.max(1, parseFloat(options.duration || '15') || 15);
       const buf = await runFfmpegVideo(primary.storageLocation, 'mp4', (cmd) => {
-        cmd.setStartTime(startTime).setDuration(duration).videoCodec('libx264').audioCodec('aac').outputOptions(['-preset veryfast']);
+        cmd
+          .setStartTime(startTime)
+          .setDuration(duration)
+          .videoCodec('libx264')
+          .audioCodec('aac')
+          .audioBitrate('256k')
+          .outputOptions(['-crf 18', '-preset medium']);
       });
       return writeOutputBuffer(buf, 'mp4', `${baseName}-trimmed`);
     }
@@ -93,10 +111,20 @@ export async function processVideoTool(toolId, inputFiles, options = {}) {
         throw new AppError(`Unsupported video format "${format}".`, 400, 'INVALID_FORMAT');
       }
       const buf = await runFfmpegVideo(primary.storageLocation, format, (cmd) => {
-        if (format === 'webm') {
-          cmd.videoCodec('libvpx').audioCodec('libvorbis').outputOptions(['-deadline realtime']);
+        if (primary.extension.toLowerCase() === format) {
+          cmd.videoCodec('copy').audioCodec('copy');
+        } else if (format === 'webm') {
+          cmd
+            .videoCodec('libvpx')
+            .audioCodec('libvorbis')
+            .audioBitrate('256k')
+            .outputOptions(['-crf 10', '-b:v 0', '-deadline good', '-cpu-used 2']);
         } else {
-          cmd.videoCodec('libx264').audioCodec('aac').outputOptions(['-preset veryfast']);
+          cmd
+            .videoCodec('libx264')
+            .audioCodec('aac')
+            .audioBitrate('256k')
+            .outputOptions(['-crf 18', '-preset medium']);
         }
       });
       return writeOutputBuffer(buf, format, baseName);

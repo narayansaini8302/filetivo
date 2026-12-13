@@ -100,6 +100,8 @@ npm --prefix client run build
    - Output Directory: `dist`
    - Set `VITE_API_BASE_URL` to your deployed backend URL (e.g., `https://api.filetivo.in/api`).
 
+On frontend load, the client requests the backend health endpoint. This wakes a Render service that has idled due to inactivity; the first request can take time while Render starts it. A webpage cannot start a backend process that is stopped or suspended manually.
+
 **Storage and database limitations:** The backend currently stores uploaded and converted file bytes on the server's local filesystem. The `STORAGE_PROVIDER=s3` environment options are not connected to an S3 adapter. Render's local filesystem is ephemeral unless a persistent disk is configured, and local files are not shared between separate API and worker services. MongoDB connection failure also enables an in-memory metadata fallback; check `/api/health` and require `database: "connected"` for reliable production operation. Use shared object storage before scaling across instances or separating the worker.
 
 ---
