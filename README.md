@@ -16,6 +16,8 @@ Production-ready online file conversion and utility platform hosted at `https://
 
 > **Transparency on Planned Tools**: Tools requiring external headless LibreOffice (`soffice`) or `qpdf` binaries (such as `protect-pdf`, `unlock-pdf`, `docx-to-doc`, `rtf-to-pdf`, `ppt-to-pdf`, `pptx-to-pdf`, `pdf-to-pptx`, `pptx-to-images`, `pdf-to-excel`, and `png-to-svg`) are marked `available: false` (Planned) in the centralized registry so no fake conversions are ever shown.
 
+> **PDF to Word formatting**: Text-based PDFs are converted into editable DOCX paragraphs with their detected font family, size, bold/italic styling, page dimensions, and approximate text positioning. Complex columns, tables, graphics, unavailable fonts, and scanned/image-only pages may need manual correction or OCR.
+
 ---
 
 ## Local Development

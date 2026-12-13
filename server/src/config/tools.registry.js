@@ -16,7 +16,7 @@ export const TOOLS_REGISTRY = [
     name: 'PDF to Word',
     slug: 'pdf-to-word',
     category: 'pdf',
-    description: 'Extract text and paragraph structure from PDF documents into editable DOCX files.',
+    description: 'Convert text-based PDFs into editable Word documents while preserving font sizes, bold and italic styling, and approximate page layout.',
     inputFormats: ['pdf'],
     outputFormats: ['docx'],
     multipleFiles: false,

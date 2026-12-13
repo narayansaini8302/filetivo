@@ -1,5 +1,6 @@
 import fs from 'fs/promises';
 import path from 'path';
+import { fileURLToPath } from 'node:url';
 import { PDFDocument, degrees, rgb, StandardFonts } from 'pdf-lib';
 import PDFKitDocument from 'pdfkit';
 import sharp from 'sharp';
@@ -10,6 +11,21 @@ import { createCanvas } from '@napi-rs/canvas';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { writeOutputBuffer } from '../storage/storage.service.js';
 import { AppError } from '../../middleware/error.middleware.js';
+
+const pdfjsDirectory = fileURLToPath(new URL('../../../node_modules/pdfjs-dist/', import.meta.url));
+const pdfjsStandardFontDataUrl = `${path.join(pdfjsDirectory, 'standard_fonts')}${path.sep}`;
+const pdfjsCMapUrl = `${path.join(pdfjsDirectory, 'cmaps')}${path.sep}`;
+
+function loadPdf(pdfBuffer) {
+  return pdfjsLib.getDocument({
+    data: new Uint8Array(pdfBuffer),
+    cMapUrl: pdfjsCMapUrl,
+    cMapPacked: true,
+    standardFontDataUrl: pdfjsStandardFontDataUrl,
+    useSystemFonts: false,
+    verbosity: 0,
+  });
+}
 
 function parsePageSelection(spec, totalPages) {
   if (!spec || !spec.trim()) {
@@ -65,7 +81,7 @@ function createTextPdfBuffer(text) {
 }
 
 async function extractPdfTextPages(pdfBuffer) {
-  const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(pdfBuffer), verbosity: 0 });
+  const loadingTask = loadPdf(pdfBuffer);
   const pdf = await loadingTask.promise;
   const pages = [];
   for (let i = 1; i <= pdf.numPages; i += 1) {
@@ -75,6 +91,118 @@ async function extractPdfTextPages(pdfBuffer) {
     pages.push(strings.join(' ').replace(/\s+/g, ' ').trim());
   }
   return pages;
+}
+
+function getWordFontName(fontName, fallbackFont = '') {
+  const sourceName = fontName.replace(/^[A-Z]{6}\+/, '').toLowerCase();
+  const familyName = fallbackFont.toLowerCase();
+  const name = sourceName || familyName;
+
+  if (name.includes('helvetica') || name.includes('arial')) return 'Arial';
+  if (name.includes('times')) return 'Times New Roman';
+  if (name.includes('cambria')) return 'Cambria';
+  if (name.includes('courier')) return 'Courier New';
+  if (name.includes('calibri')) return 'Calibri';
+  if (name.includes('garamond')) return 'Garamond';
+  if (name.includes('georgia')) return 'Georgia';
+  if (name.includes('verdana')) return 'Verdana';
+  if (name.includes('tahoma')) return 'Tahoma';
+  if (name.includes('symbol')) return 'Symbol';
+  return fallbackFont && !['sans-serif', 'serif', 'monospace'].includes(fallbackFont.toLowerCase())
+    ? fallbackFont
+    : 'Arial';
+}
+
+function createPdfTextRun(item, fontInfo, text = item.str) {
+  const sourceFontName = fontInfo?.name || '';
+  const family = fontInfo?.fallbackName || '';
+  const name = sourceFontName.replace(/^[A-Z]{6}\+/, '');
+  const fontSize = Math.hypot(item.transform[0], item.transform[1]) || item.height || 12;
+
+  return new TextRun({
+    text,
+    font: { name: getWordFontName(name, family) },
+    size: Math.max(1, Math.min(400, Math.round(fontSize * 2))),
+    bold: /bold|black|heavy|demi/i.test(name),
+    italics: /italic|oblique/i.test(name),
+  });
+}
+
+function buildPdfWordSections(pages) {
+  return pages.map(({ page, content }) => {
+    const [pageLeft, pageBottom, pageRight, pageTop] = page.view;
+    const rows = [];
+    const items = content.items
+      .filter((item) => typeof item.str === 'string' && item.str.trim() && item.transform)
+      .map((item) => ({
+        ...item,
+        x: item.transform[4],
+        y: item.transform[5],
+        fontSize: Math.hypot(item.transform[0], item.transform[1]) || item.height || 12,
+      }))
+      .sort((a, b) => b.y - a.y || a.x - b.x);
+
+    for (const item of items) {
+      let row = rows[rows.length - 1];
+      if (row && Math.abs(row.y - item.y) > Math.max(2, Math.max(row.fontSize, item.fontSize) * 0.18)) {
+        row = null;
+      }
+      if (!row) {
+        row = { y: item.y, fontSize: item.fontSize, items: [] };
+        rows.push(row);
+      }
+      row.items.push(item);
+      row.fontSize = Math.max(row.fontSize, item.fontSize);
+    }
+
+    const children = rows.map((row, rowIndex) => {
+      const runs = [];
+      let previousItem = null;
+
+      for (const item of row.items) {
+        if (
+          previousItem &&
+          previousItem.str &&
+          item.str &&
+          !/\s$/.test(previousItem.str) &&
+          !/^\s/.test(item.str) &&
+          item.x - previousItem.x - previousItem.width > Math.max(2, item.fontSize * 0.2)
+        ) {
+          runs.push(createPdfTextRun(item, page.commonObjs.get(item.fontName), ' '));
+        }
+        runs.push(createPdfTextRun(item, page.commonObjs.get(item.fontName)));
+        previousItem = item;
+      }
+
+      const previousRow = rows[rowIndex - 1];
+      const verticalGap = previousRow
+        ? Math.max(0, previousRow.y - row.y - previousRow.fontSize)
+        : Math.max(0, pageTop - row.y - row.fontSize);
+
+      return new Paragraph({
+        children: runs,
+        indent: { left: Math.max(0, Math.round((row.items[0].x - pageLeft) * 20)) },
+        spacing: { before: Math.round(verticalGap * 20), after: 0 },
+      });
+    });
+
+    if (children.length === 0) {
+      children.push(new Paragraph({ children: [new TextRun('')] }));
+    }
+
+    return {
+      properties: {
+        page: {
+          size: {
+            width: Math.round((pageRight - pageLeft) * 20),
+            height: Math.round((pageTop - pageBottom) * 20),
+          },
+          margin: { top: 0, right: 0, bottom: 0, left: 0 },
+        },
+      },
+      children,
+    };
+  });
 }
 
 export async function processPdfTool(toolId, inputFiles, options = {}) {
@@ -247,23 +375,18 @@ export async function processPdfTool(toolId, inputFiles, options = {}) {
 
     case 'pdf-to-word': {
       const bytes = await fs.readFile(primary.storageLocation);
-      const pages = await extractPdfTextPages(bytes);
-      const paragraphs = [];
-      pages.forEach((pageText, idx) => {
-        if (idx > 0) {
-          paragraphs.push(new Paragraph({ children: [new TextRun({ text: '', break: 1 })] }));
-        }
-        const lines = pageText.split(/(?<=[.!?])\s+/);
-        for (const line of lines) {
-          if (line.trim()) {
-            paragraphs.push(new Paragraph({ children: [new TextRun(line.trim())] }));
-          }
-        }
-      });
-      if (paragraphs.length === 0) {
-        paragraphs.push(new Paragraph({ children: [new TextRun('No extractable text found in PDF.')] }));
+      const loadingTask = loadPdf(bytes);
+      const pdf = await loadingTask.promise;
+      const pages = [];
+
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+        const page = await pdf.getPage(pageNumber);
+        const content = await page.getTextContent();
+        await page.getOperatorList();
+        pages.push({ page, content });
       }
-      const doc = new Document({ sections: [{ children: paragraphs }] });
+
+      const doc = new Document({ sections: buildPdfWordSections(pages) });
       const docxBuf = await Packer.toBuffer(doc);
       return writeOutputBuffer(docxBuf, 'docx', baseName);
     }
@@ -280,7 +403,7 @@ export async function processPdfTool(toolId, inputFiles, options = {}) {
       const format = toolId === 'pdf-to-jpg' ? 'jpg' : 'png';
       const scale = Math.min(3, Math.max(0.5, parseFloat(options.scale || '1.5')));
       const bytes = await fs.readFile(primary.storageLocation);
-      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(bytes), verbosity: 0 });
+      const loadingTask = loadPdf(bytes);
       const pdf = await loadingTask.promise;
       const rendered = [];
 

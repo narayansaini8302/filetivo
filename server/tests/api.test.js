@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
+import AdmZip from 'adm-zip';
 import sharp from 'sharp';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import app from '../src/app.js';
 
 async function pollJob(jobId, maxAttempts = 30) {
@@ -240,10 +241,63 @@ describe('Filetivo Backend API & Real Conversions', () => {
     expect(dlTxt.text).toContain('Filetivo integration test document');
   });
 
+  it('preserves editable text styling and page layout when converting PDF to Word', async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([612, 792]);
+    const normal = await source.embedFont(StandardFonts.Helvetica);
+    const bold = await source.embedFont(StandardFonts.HelveticaBold);
+    const italic = await source.embedFont(StandardFonts.HelveticaOblique);
+    page.drawText('Regular 12 point', { x: 72, y: 700, size: 12, font: normal });
+    page.drawText('Bold 24 point', { x: 72, y: 650, size: 24, font: bold });
+    page.drawText('Italic 16 point', { x: 72, y: 610, size: 16, font: italic });
+    const pdfBuffer = Buffer.from(await source.save());
+
+    const upload = await request(app)
+      .post('/api/upload')
+      .field('toolId', 'pdf-to-word')
+      .attach('files', pdfBuffer, 'formatted.pdf');
+    expect(upload.status).toBe(201);
+
+    const conversion = await request(app)
+      .post('/api/convert')
+      .send({ toolId: 'pdf-to-word', fileIds: [upload.body.data.files[0].fileId] });
+    const job = await pollJob(conversion.body.data.job.jobId);
+    expect(job.status).toBe('completed');
+
+    const download = await request(app)
+      .get(`/api/download/${job.outputFile.fileId}`)
+      .buffer(true)
+      .parse((res, cb) => {
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () => cb(null, Buffer.concat(chunks)));
+      });
+    expect(download.status).toBe(200);
+    const documentXml = new AdmZip(download.body).readAsText('word/document.xml');
+    expect(documentXml).toContain('Regular 12 point');
+    expect(documentXml).toContain('Bold 24 point');
+    expect(documentXml).toContain('Italic 16 point');
+    expect(documentXml).toContain('w:ascii="Arial"');
+    expect(documentXml).toContain('<w:b');
+    expect(documentXml).toContain('<w:i');
+    expect(documentXml).toContain('w:sz w:val="24"');
+    expect(documentXml).toContain('w:sz w:val="48"');
+    expect(documentXml).toContain('w:sz w:val="32"');
+    expect(documentXml).toContain('w:w="12240"');
+  });
+
   it('renders PDF page to JPG using pdfjs-dist and @napi-rs/canvas', async () => {
     const doc = await PDFDocument.create();
     const page = doc.addPage([200, 200]);
-    page.drawText('Hello PDF', { x: 20, y: 100, size: 16 });
+    page.drawRectangle({ x: 20, y: 20, width: 160, height: 60, color: rgb(0.9, 0.1, 0.1) });
+    const raster = await sharp({
+      create: { width: 32, height: 32, channels: 3, background: { r: 0, g: 0, b: 255 } },
+    })
+      .png()
+      .toBuffer();
+    const image = await doc.embedPng(raster);
+    page.drawImage(image, { x: 40, y: 30, width: 80, height: 80 });
+    page.drawText('Hello PDF', { x: 20, y: 150, size: 16 });
     const pdfBuf = Buffer.from(await doc.save());
 
     const up = await request(app)
@@ -262,6 +316,24 @@ describe('Filetivo Backend API & Real Conversions', () => {
     expect(dl.status).toBe(200);
     expect(dl.body[0]).toBe(0xff);
     expect(dl.body[1]).toBe(0xd8);
+    const { data: pixels, info } = await sharp(dl.body).raw().toBuffer({ resolveWithObject: true });
+    let redPixelCount = 0;
+    let bluePixelCount = 0;
+    let darkPixelCount = 0;
+    for (let i = 0; i < pixels.length; i += info.channels) {
+      if (pixels[i] > 180 && pixels[i + 1] < 100 && pixels[i + 2] < 100) {
+        redPixelCount += 1;
+      }
+      if (pixels[i] < 100 && pixels[i + 1] < 100 && pixels[i + 2] > 180) {
+        bluePixelCount += 1;
+      }
+      if (pixels[i] < 50 && pixels[i + 1] < 50 && pixels[i + 2] < 50) {
+        darkPixelCount += 1;
+      }
+    }
+    expect(redPixelCount).toBeGreaterThan(100);
+    expect(bluePixelCount).toBeGreaterThan(100);
+    expect(darkPixelCount).toBeGreaterThan(20);
   });
 
   it('converts SVG to PNG and resizes image', async () => {
